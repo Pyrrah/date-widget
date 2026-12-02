@@ -1,0 +1,81 @@
+# Builds the widget and publishes it on GitHub Pages at each push on main.
+# Served at https://pyrrah.github.io/date-widget/ :
+#   - staffbase.date-widget.js              (the widget, URL to install in Studio)
+#   - staffbase.date-widget.js.LICENSE.txt  (licenses of the bundled libraries)
+#   - date-widget.svg                       (icon shown in Studio)
+#
+# Requires: Settings > Pages > Build and deployment > Source = "GitHub Actions".
+# If a check fails, nothing is published and the previous version stays online.
+#
+# NOT ACTIVE YET: only runs when started by hand (Actions tab > Run workflow).
+# To deploy at each push on main, add under `on:`
+#   push:
+#     branches: [main]
+
+name: Deploy widget
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push replaces a pending one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: date-widget
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: date-widget/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Lint
+        run: npx eslint src
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Prepare site
+        run: |
+          mkdir -p ../_site
+          cp dist/staffbase.date-widget.js dist/staffbase.date-widget.js.LICENSE.txt ../_site/
+          cp resources/date-widget.svg ../_site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}staffbase.date-widget.js
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
