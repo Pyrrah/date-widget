@@ -65,8 +65,7 @@ export const configurationSchema: JSONSchema7 = {
     [DISPLAY_FORMAT_ATTR]: {
       type: "string",
       title: "Affichage",
-      description:
-        "Définit le style d'affichage : la date seule, ou toutes les informations (date et heure).",
+      description: "Définit les informations affichées.",
       oneOf: [
         { const: "date", title: "Date seule" },
         { const: "datetime", title: "Date et heure" },
