@@ -175,16 +175,15 @@ interface Publication {
  * Date de publication, par ordre de priorité :
  *   1. date et heure saisies,
  *   2. ancien champ date seule (+ ancien champ heure si valide),
- *   3. première publication de la page (historique des versions),
- *   4. création de la page, à défaut dernière publication,
- *   5. date du jour (sans heure).
+ *   3. création de la page (`createdAt`, stable), à défaut dernière publication.
+ * Aucune date fiable (API en erreur, dates absentes) → null : jamais de date inventée.
  */
 const resolvePublication = (
   pageDates: PageDates | null,
   publicationDateTime: string | undefined,
   publicationDate: string | undefined,
   publicationTime: string | undefined,
-): Publication => {
+): Publication | null => {
   const manualDateTime = parseManualDateTime(publicationDateTime);
   if (manualDateTime) {
     return { date: manualDateTime, hasTime: true };
@@ -197,11 +196,8 @@ const resolvePublication = (
     }
     return { date: manual, hasTime: time !== null };
   }
-  const auto =
-    toDateOrNull(pageDates?.firstPublishedAt) ??
-    toDateOrNull(pageDates?.createdAt) ??
-    toDateOrNull(pageDates?.publishedAt);
-  return auto ? { date: auto, hasTime: true } : { date: new Date(), hasTime: false };
+  const auto = toDateOrNull(pageDates?.createdAt) ?? toDateOrNull(pageDates?.publishedAt);
+  return auto ? { date: auto, hasTime: true } : null;
 };
 
 export const DateWidget = ({
@@ -218,8 +214,6 @@ export const DateWidget = ({
   // Sans page (pas d'id / d'URL) rien à charger : on affiche directement la date de repli.
   const canFetch = Boolean(pageId && webUrl);
   const [loading, setLoading] = useState<boolean>(canFetch);
-  // Date saisie : la première publication ne sert à rien, on évite l'appel à l'historique.
-  const withFirstPublication = parseManualDateTime(publicationDateTime) === null && parseManualDate(publicationDate) === null;
 
   useEffect(() => {
     if (!pageId || !webUrl) {
@@ -233,7 +227,7 @@ export const DateWidget = ({
     let cancelled = false;
     // Annule les appels en vol au démontage ou au changement de page
     const controller = typeof AbortController === "undefined" ? undefined : new AbortController();
-    getPageDates(webUrl, pageId, { withFirstPublication, signal: controller?.signal })
+    getPageDates(webUrl, pageId, { signal: controller?.signal })
       .then((result) => {
         if (!cancelled) {
           setPageDates(result);
@@ -253,7 +247,7 @@ export const DateWidget = ({
       cancelled = true;
       controller?.abort();
     };
-  }, [pageId, webUrl, withFirstPublication]);
+  }, [pageId, webUrl]);
 
   if (loading) {
     return null; // évite d'afficher brièvement la date du jour avant celle de la page
@@ -263,7 +257,14 @@ export const DateWidget = ({
   const withTime = resolveWithTime(displayFormat, showTime);
   const labels = LABELS[lang];
 
-  const published = resolvePublication(pageDates, publicationDateTime, publicationDate, publicationTime);
+  // Sur une vraie page, sans date fiable on n'affiche rien plutôt qu'une date fausse.
+  // Hors page (aperçu, développement), la date du jour sert d'exemple d'affichage.
+  const published =
+    resolvePublication(pageDates, publicationDateTime, publicationDate, publicationTime) ??
+    (canFetch ? null : { date: new Date(), hasTime: false });
+  if (!published) {
+    return null;
+  }
   const publishedText = labels.published(
     formatDay(published.date, lang),
     withTime && published.hasTime ? formatTime(published.date, lang) : undefined,

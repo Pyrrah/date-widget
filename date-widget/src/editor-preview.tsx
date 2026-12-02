@@ -48,7 +48,7 @@ export const EditorPreview = (props: DateWidgetProps): ReactElement => {
       <div>
         <DateWidget {...props} />
         <div style={{ fontSize: "0.85em", opacity: 0.65, marginTop: "4px" }}>
-          {manual ? "Date saisie manuellement." : "Date automatique : première publication de la page."} Pour
+          {manual ? "Date saisie manuellement." : "Date automatique : création de la page."} Pour
           configurer le widget, sélectionnez-le et cliquez sur Modifier.
         </div>
       </div>

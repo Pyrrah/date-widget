@@ -47,7 +47,7 @@ export const WIDGET_ATTRIBUTES = [PUBLICATION_DATETIME_ATTR, DISPLAY_FORMAT_ATTR
  *
  * Pas de `default` sur la date : une valeur par défaut serait figée à
  * l'enregistrement du formulaire. Laissée vide, elle est résolue à
- * l'affichage (première publication de la page).
+ * l'affichage (date de création de la page).
  *
  * Pas de `format: "date-time"` : ajv exige alors un fuseau horaire, qu'un
  * sélecteur `datetime-local` ne fournit pas forcément. Le widget accepte les
@@ -60,15 +60,15 @@ export const configurationSchema: JSONSchema7 = {
       type: "string",
       title: "Date de publication",
       description:
-        "Remplace la date et l'heure affichées dans « Publié le ». Laisser vide pour reprendre la date de première publication de la page.",
+        "Remplace la date affichée dans « Publié le ». Si le champ est vide, la date de création de la page est utilisée.",
     },
     [DISPLAY_FORMAT_ATTR]: {
       type: "string",
       title: "Affichage",
       description:
-        "Choisissez d'afficher la date seule ou la date avec l'heure, pour la publication et la mise à jour.",
+        "Définit le style d'affichage : la date seule, ou toutes les informations (date et heure).",
       oneOf: [
-        { const: "date", title: "Date uniquement" },
+        { const: "date", title: "Date seule" },
         { const: "datetime", title: "Date et heure" },
       ],
       default: "date",

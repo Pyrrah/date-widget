@@ -32,13 +32,15 @@ Configuration
 
 To configure the widget, select it in the editor and click **Edit**:
 
-- `Date de publication` (publication date): replaces the date and time shown in "Published". Leave it empty to use the date the Page was first published.
-- `Affichage` (display): *Date uniquement* (date only, default) or *Date et heure* (date and time).
+- `Date de publication` (publication date): replaces the date shown in "Published". If empty, the Page's creation date (`createdAt` in the Pages API) is used.
+- `Affichage` (display): *Date seule* (date only, default) or *Date et heure* (date and time).
 
 The language is not configurable: the text is in French if the Page is in French, in English otherwise.
 
 > [!NOTE]
-> "Updated" only appears if the Page was republished at least one minute after its publication date.
+> "Updated" shows the Page's last publication (`publishedAt`). It only appears if that is at least one minute after the date shown in "Published".
+>
+> If the Pages API fails and no date is entered, the widget shows nothing rather than a wrong date.
 
 Appearance
 ----------

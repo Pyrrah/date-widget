@@ -155,7 +155,7 @@ describe("Widget integration", () => {
     const widget = document.createElement("date-widget");
     widget.setAttribute("publication-datetime", "2026-01-05T09:30");
     document.body.appendChild(widget);
-    // « Date uniquement » par défaut
+    // « Date seule » par défaut
     await waitFor(() => expect(widget.textContent).toBe("Publié le 5 janv. 2026"));
     widget.setAttribute("display-format", "datetime");
     await waitFor(() => expect(widget.textContent).toBe("Publié le 5 janv. 2026 à 9h30"));

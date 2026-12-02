@@ -10,7 +10,7 @@ describe("EditorPreview", () => {
     global.fetch = jest.fn() as unknown as typeof fetch;
     render(<EditorPreview />);
     expect(screen.getByText(/^Publié le /)).toBeInTheDocument();
-    expect(screen.getByText(/Date automatique : première publication de la page\./)).toBeInTheDocument();
+    expect(screen.getByText(/Date automatique : création de la page\./)).toBeInTheDocument();
     expect(screen.getByText(/Pour configurer le widget, sélectionnez-le et cliquez sur Modifier./)).toBeInTheDocument();
   });
 
