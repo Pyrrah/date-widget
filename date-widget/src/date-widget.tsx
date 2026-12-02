@@ -26,6 +26,8 @@ export interface DateWidgetProps {
   webUrl?: string;
   /** Date et heure de publication saisies (ISO 8601), prioritaires si valides. */
   publicationDateTime?: string;
+  /** Date et heure de mise à jour saisies (ISO 8601), prioritaires sur la dernière publication si valides. */
+  updateDateTime?: string;
   /** Langue de la page (ex. « fr_FR », « en ») : français si « fr… » ou inconnue, anglais sinon. */
   pageLanguage?: string;
   /** Affichage : « date » (défaut) ou « datetime ». */
@@ -204,6 +206,7 @@ export const DateWidget = ({
   pageId,
   webUrl,
   publicationDateTime,
+  updateDateTime,
   pageLanguage,
   displayFormat,
   publicationDate,
@@ -212,11 +215,16 @@ export const DateWidget = ({
 }: DateWidgetProps): ReactElement | null => {
   const [pageDates, setPageDates] = useState<PageDates | null>(null);
   // Sans page (pas d'id / d'URL) rien à charger : on affiche directement la date de repli.
-  const canFetch = Boolean(pageId && webUrl);
+  const onPage = Boolean(pageId && webUrl);
+  const manualUpdate = parseManualDateTime(updateDateTime);
+  // Les deux dates saisies : l'API n'apporterait rien, aucun appel.
+  const bothEntered =
+    (parseManualDateTime(publicationDateTime) !== null || parseManualDate(publicationDate) !== null) && manualUpdate !== null;
+  const canFetch = onPage && !bothEntered;
   const [loading, setLoading] = useState<boolean>(canFetch);
 
   useEffect(() => {
-    if (!pageId || !webUrl) {
+    if (!pageId || !webUrl || !canFetch) {
       setPageDates(null);
       setLoading(false);
       return;
@@ -247,7 +255,7 @@ export const DateWidget = ({
       cancelled = true;
       controller?.abort();
     };
-  }, [pageId, webUrl]);
+  }, [pageId, webUrl, canFetch]);
 
   if (loading) {
     return null; // évite d'afficher brièvement la date du jour avant celle de la page
@@ -261,7 +269,7 @@ export const DateWidget = ({
   // Hors page (aperçu, développement), la date du jour sert d'exemple d'affichage.
   const published =
     resolvePublication(pageDates, publicationDateTime, publicationDate, publicationTime) ??
-    (canFetch ? null : { date: new Date(), hasTime: false });
+    (onPage ? null : { date: new Date(), hasTime: false });
   if (!published) {
     return null;
   }
@@ -270,8 +278,8 @@ export const DateWidget = ({
     withTime && published.hasTime ? formatTime(published.date, lang) : undefined,
   );
 
-  // Mise à jour = dernière publication, si au moins une minute après la publication.
-  const updated = toDateOrNull(pageDates?.publishedAt);
+  // Mise à jour = date saisie, sinon dernière publication ; affichée si au moins une minute après la publication.
+  const updated = manualUpdate ?? toDateOrNull(pageDates?.publishedAt);
   if (!updated || updated.getTime() - published.date.getTime() < MIN_UPDATE_GAP_MS) {
     return <div style={TEXT_STYLE}>{publishedText}</div>;
   }

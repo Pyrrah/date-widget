@@ -11,6 +11,7 @@ describe("EditorPreview", () => {
     render(<EditorPreview />);
     expect(screen.getByText(/^Publié le /)).toBeInTheDocument();
     expect(screen.getByText(/Date automatique : création de la page\./)).toBeInTheDocument();
+    expect(screen.getByText(/Mise à jour automatique : dernière publication de la page\./)).toBeInTheDocument();
     expect(screen.getByText(/Pour configurer le widget, sélectionnez-le et cliquez sur Modifier./)).toBeInTheDocument();
   });
 
@@ -18,6 +19,12 @@ describe("EditorPreview", () => {
     render(<EditorPreview publicationDateTime="2024-03-10T09:30" displayFormat="datetime" pageLanguage="en" />);
     expect(screen.getByText("Published Mar 10, 2024 at 9:30 AM")).toBeInTheDocument();
     expect(screen.getByText(/Date saisie manuellement\./)).toBeInTheDocument();
+  });
+
+  it("should say when the update date was entered manually", () => {
+    render(<EditorPreview publicationDateTime="2024-03-10T09:30" updateDateTime="2024-04-02T11:00" />);
+    expect(screen.getByText("Publié le 10 mars 2024 - Mis à jour le 2 avr. 2024")).toBeInTheDocument();
+    expect(screen.getByText(/Mise à jour saisie manuellement\./)).toBeInTheDocument();
   });
 });
 

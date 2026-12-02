@@ -30,6 +30,7 @@ const CalendarIcon = (): ReactElement => (
  */
 export const EditorPreview = (props: DateWidgetProps): ReactElement => {
   const manual = parseManualDateTime(props.publicationDateTime) !== null || parseManualDate(props.publicationDate) !== null;
+  const manualUpdate = parseManualDateTime(props.updateDateTime) !== null;
   return (
     <div
       data-testid="date-widget-editor-preview"
@@ -48,8 +49,11 @@ export const EditorPreview = (props: DateWidgetProps): ReactElement => {
       <div>
         <DateWidget {...props} />
         <div style={{ fontSize: "0.85em", opacity: 0.65, marginTop: "4px" }}>
-          {manual ? "Date saisie manuellement." : "Date automatique : création de la page."} Pour
-          configurer le widget, sélectionnez-le et cliquez sur Modifier.
+          {manual ? "Date saisie manuellement." : "Date automatique : création de la page."}{" "}
+          {manualUpdate
+            ? "Mise à jour saisie manuellement."
+            : "Mise à jour automatique : dernière publication de la page."}{" "}
+          Pour configurer le widget, sélectionnez-le et cliquez sur Modifier.
         </div>
       </div>
     </div>

@@ -27,6 +27,7 @@ import {
   LEGACY_PUBLICATION_TIME_ATTR,
   LEGACY_SHOW_TIME_ATTR,
   PUBLICATION_DATETIME_ATTR,
+  UPDATE_DATETIME_ATTR,
   WIDGET_ATTRIBUTES,
 } from "./configuration-schema";
 import icon from "../resources/date-widget.svg";
@@ -76,6 +77,7 @@ const factory: BlockFactory = (BaseBlockClass, widgetApi) => {
         pageId: resolvePageId(this),
         webUrl: resolveApiBaseUrl(),
         publicationDateTime: this.getAttribute(PUBLICATION_DATETIME_ATTR) ?? undefined,
+        updateDateTime: this.getAttribute(UPDATE_DATETIME_ATTR) ?? undefined,
         pageLanguage: resolvePageLanguage(this),
         displayFormat: this.getAttribute(DISPLAY_FORMAT_ATTR) ?? undefined,
         // Blocs configurés avec les versions précédentes du formulaire

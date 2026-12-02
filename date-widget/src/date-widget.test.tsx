@@ -144,6 +144,58 @@ describe("DateWidget — champ « Date de publication »", () => {
   });
 });
 
+describe("DateWidget — champ « Date de mise à jour »", () => {
+  const PAGE = { createdAt: L("2021-06-23T08:07"), publishedAt: L("2026-11-18T09:21") };
+
+  it("should replace the last publication in « Mis à jour le », with the automatic creation date", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} updateDateTime="2024-04-02T11:00" />);
+    expect(await screen.findByText("Publié le 23 juin 2021 à 8h07 - Mis à jour le 2 avr. 2024 à 11h00")).toBeInTheDocument();
+  });
+
+  it("should accept an ISO UTC value, as saved by the picker", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} updateDateTime={L("2024-04-02T11:00")} />);
+    expect(await screen.findByText("Publié le 23 juin 2021 à 8h07 - Mis à jour le 2 avr. 2024 à 11h00")).toBeInTheDocument();
+  });
+
+  it("should hide « Mis à jour » when the entered update is before the publication", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} updateDateTime="2020-01-01T10:00" />);
+    expect(await screen.findByText("Publié le 23 juin 2021 à 8h07")).toBeInTheDocument();
+  });
+
+  it("should hide « Mis à jour » when the entered update is less than one minute after the publication", async () => {
+    render(<DateWidget {...PROPS} publicationDateTime="2024-03-10T09:30" updateDateTime="2024-03-10T09:30" />);
+    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30")).toBeInTheDocument();
+  });
+
+  it("should show a same-day entered update with its time", async () => {
+    render(<DateWidget {...PROPS} publicationDateTime="2024-03-10T09:30" updateDateTime="2024-03-10T17:45" />);
+    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30 - Mis à jour à 17h45")).toBeInTheDocument();
+  });
+
+  it("should be ignored when invalid", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} updateDateTime="2024-02-30T10:00" />);
+    expect(await screen.findByText("Publié le 23 juin 2021 à 8h07 - Mis à jour le 18 nov. 2026 à 9h21")).toBeInTheDocument();
+  });
+
+  it("should not call the API when both dates are entered", async () => {
+    global.fetch = jest.fn() as unknown as typeof fetch;
+    render(<DateWidget {...PROPS} publicationDateTime="2024-03-10T09:30" updateDateTime="2024-04-02T11:00" />);
+    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30 - Mis à jour le 2 avr. 2024 à 11h00")).toBeInTheDocument();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it("should still call the API when only the update date is entered", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} updateDateTime="2024-04-02T11:00" />);
+    expect(await screen.findByText(/^Publié le 23 juin 2021/)).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("DateWidget — anciens champs date / heure (blocs déjà configurés)", () => {
   const PAGE = { createdAt: L("2021-06-23T08:07"), publishedAt: L("2026-11-18T09:21") };
 

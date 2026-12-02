@@ -6,10 +6,11 @@ import validator from "@rjsf/validator-ajv8";
 import { configurationSchema, uiSchema } from "./configuration-schema";
 
 describe("configuration form", () => {
-  it("should render one date-time field and the display format, without language field", () => {
+  it("should render the publication and update date-time fields and the display format, without language field", () => {
     const { container } = render(<Form schema={configurationSchema} uiSchema={uiSchema} validator={validator} />);
-    const dateTime = screen.getByLabelText(/^Date de publication/);
-    expect(dateTime).toHaveAttribute("type", "datetime-local");
+    expect(screen.getByLabelText(/^Date de publication/)).toHaveAttribute("type", "datetime-local");
+    expect(screen.getByLabelText(/^Date de mise à jour/)).toHaveAttribute("type", "datetime-local");
+    expect(screen.getByText(/^Remplace la date affichée dans « Mis à jour le »/)).toBeInTheDocument();
     expect(screen.getAllByText("Affichage").length).toBeGreaterThan(0);
     expect(screen.getByText(/^Définit le style d'affichage des dates de publication et de mise à jour/)).toBeInTheDocument();
     expect(screen.getByText(/^Remplace la date affichée dans « Publié le »/)).toBeInTheDocument();
@@ -24,6 +25,7 @@ describe("configuration form", () => {
     expect(ok({})).toHaveLength(0);
     expect(ok({ "publication-datetime": "2024-03-10T09:30:00.000Z" })).toHaveLength(0);
     expect(ok({ "publication-datetime": "2024-03-10T09:30" })).toHaveLength(0);
+    expect(ok({ "update-datetime": "2024-04-02T11:00:00.000Z" })).toHaveLength(0);
     expect(ok({ "display-format": "date" })).toHaveLength(0);
     expect(ok({ "display-format": "datetime" })).toHaveLength(0);
     expect(ok({ "display-format": "heure" }).length).toBeGreaterThan(0);
@@ -35,7 +37,7 @@ describe("declared attributes", () => {
     const { WIDGET_ATTRIBUTES } = await import("./configuration-schema");
     expect(WIDGET_ATTRIBUTES).not.toContain("content-language");
     expect(WIDGET_ATTRIBUTES).not.toContain("display-language");
-    expect(Object.keys(configurationSchema.properties ?? {})).toEqual(["publication-datetime", "display-format"]);
+    expect(Object.keys(configurationSchema.properties ?? {})).toEqual(["publication-datetime", "update-datetime", "display-format"]);
     // Doc Staffbase : chaque attribut déclaré figure dans le formulaire
     expect(WIDGET_ATTRIBUTES).toEqual(Object.keys(configurationSchema.properties ?? {}));
   });
