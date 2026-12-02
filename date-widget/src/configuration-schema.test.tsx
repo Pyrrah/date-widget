@@ -11,7 +11,7 @@ describe("configuration form", () => {
     const dateTime = screen.getByLabelText(/^Date de publication/);
     expect(dateTime).toHaveAttribute("type", "datetime-local");
     expect(screen.getAllByText("Affichage").length).toBeGreaterThan(0);
-    expect(screen.getByText(/^Définit les informations affichées/)).toBeInTheDocument();
+    expect(screen.getByText(/^Définit le style d'affichage des dates de publication et de mise à jour/)).toBeInTheDocument();
     expect(screen.getByText(/^Remplace la date affichée dans « Publié le »/)).toBeInTheDocument();
     expect(screen.queryByText("Langue d'affichage")).toBeNull();
     // Plus de champs date / heure séparés ni de case à cocher

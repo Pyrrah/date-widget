@@ -65,7 +65,7 @@ export const configurationSchema: JSONSchema7 = {
     [DISPLAY_FORMAT_ATTR]: {
       type: "string",
       title: "Affichage",
-      description: "Définit les informations affichées.",
+      description: "Définit le style d'affichage des dates de publication et de mise à jour.",
       oneOf: [
         { const: "date", title: "Date seule" },
         { const: "datetime", title: "Date et heure" },
