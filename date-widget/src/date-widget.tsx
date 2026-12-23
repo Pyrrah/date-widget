@@ -53,11 +53,25 @@ const MONTHS: Record<DisplayLanguage, string[]> = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 };
 
+/** Mois en entier, pour l'infobulle de survol (attribut natif `title`). */
+const MONTHS_FULL: Record<DisplayLanguage, string[]> = {
+  fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+
 const pad2 = (n: number): string => String(n).padStart(2, "0");
 
 /** « 30 nov. 2026 » / « Nov 30, 2026 » */
 export const formatDay = (date: Date, lang: DisplayLanguage): string => {
   const month = MONTHS[lang][date.getMonth()];
+  return lang === "en"
+    ? `${month} ${date.getDate()}, ${date.getFullYear()}`
+    : `${date.getDate()} ${month} ${date.getFullYear()}`;
+};
+
+/** « 30 novembre 2026 » / « November 30, 2026 » — précision de l'infobulle. */
+export const formatFullDay = (date: Date, lang: DisplayLanguage): string => {
+  const month = MONTHS_FULL[lang][date.getMonth()];
   return lang === "en"
     ? `${month} ${date.getDate()}, ${date.getFullYear()}`
     : `${date.getDate()} ${month} ${date.getFullYear()}`;
@@ -278,19 +292,41 @@ export const DateWidget = ({
     withTime && published.hasTime ? formatTime(published.date, lang) : undefined,
   );
 
+  // Infobulle de survol (attribut natif `title`) : le même message que
+  // l'affichage, mais avec le mois en entier et l'heure précise dès que la
+  // date en a une de réelle — y compris quand le bloc est réglé sur « Date
+  // seule ». Aucune heure inventée si la date n'en a pas (saisie date seule).
+  const publishedTip = labels.published(
+    formatFullDay(published.date, lang),
+    published.hasTime ? formatTime(published.date, lang) : undefined,
+  );
+
   // Mise à jour = date saisie, sinon dernière publication ; affichée si au moins une minute après la publication.
   const updated = manualUpdate ?? toDateOrNull(pageDates?.publishedAt);
   if (!updated || updated.getTime() - published.date.getTime() < MIN_UPDATE_GAP_MS) {
-    return <div style={TEXT_STYLE}>{publishedText}</div>;
+    return (
+      <div style={TEXT_STYLE} title={publishedTip}>
+        {publishedText}
+      </div>
+    );
   }
 
   let updatedText: string | null;
+  let updatedTip: string | null;
   if (sameDay(updated, published.date)) {
     // Même jour : n'apporte quelque chose que si l'heure est affichée
     updatedText = withTime ? labels.updatedSameDay(formatTime(updated, lang)) : null;
+    // Même jour : l'heure est déjà le message entier, rien à développer.
+    updatedTip = updatedText;
   } else {
     updatedText = labels.updated(formatDay(updated, lang), withTime ? formatTime(updated, lang) : undefined);
+    updatedTip = labels.updated(formatFullDay(updated, lang), formatTime(updated, lang));
   }
 
-  return <div style={TEXT_STYLE}>{updatedText ? `${publishedText}${SEPARATOR}${updatedText}` : publishedText}</div>;
+  const tip = updatedTip ? `${publishedTip}${SEPARATOR}${updatedTip}` : publishedTip;
+  return (
+    <div style={TEXT_STYLE} title={tip}>
+      {updatedText ? `${publishedText}${SEPARATOR}${updatedText}` : publishedText}
+    </div>
+  );
 };

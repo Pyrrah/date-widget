@@ -7,6 +7,7 @@ import { screen, render, waitFor } from "@testing-library/react";
 import {
   DateWidget,
   formatDay,
+  formatFullDay,
   formatTime,
   parseManualDate,
   parseManualTime,
@@ -259,11 +260,57 @@ describe("DateWidget — options d'affichage", () => {
   });
 });
 
+describe("DateWidget — infobulle de survol (title)", () => {
+  const PAGE = { createdAt: L("2026-11-30T15:03"), publishedAt: L("2026-12-01T14:12") };
+
+  it("should spell the month out in the tooltip", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} />);
+    const el = await screen.findByText("Publié le 30 nov. 2026 à 15h03 - Mis à jour le 1 déc. 2026 à 14h12");
+    expect(el).toHaveAttribute("title", "Publié le 30 novembre 2026 à 15h03 - Mis à jour le 1 décembre 2026 à 14h12");
+  });
+
+  it("should reveal the exact time in « Date seule » mode", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} displayFormat="date" />);
+    const el = await screen.findByText("Publié le 30 nov. 2026 - Mis à jour le 1 déc. 2026");
+    expect(el).toHaveAttribute("title", "Publié le 30 novembre 2026 à 15h03 - Mis à jour le 1 décembre 2026 à 14h12");
+  });
+
+  it("should not invent a time for a date-only entry", async () => {
+    mockApi({ createdAt: L("2021-06-23T08:07") });
+    render(<DateWidget {...PROPS} publicationDate="2024-03-10" />);
+    const el = await screen.findByText("Publié le 10 mars 2024");
+    expect(el).toHaveAttribute("title", "Publié le 10 mars 2024");
+  });
+
+  it("should expand months in English", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} pageLanguage="en" />);
+    const el = await screen.findByText("Published Nov 30, 2026 at 3:03 PM - Updated Dec 1, 2026 at 2:12 PM");
+    expect(el).toHaveAttribute("title", "Published November 30, 2026 at 3:03 PM - Updated December 1, 2026 at 2:12 PM");
+  });
+
+  it("should keep the same-day update tooltip to the time", async () => {
+    mockApi({ createdAt: L("2026-11-30T15:03"), publishedAt: L("2026-11-30T15:04") });
+    render(<DateWidget {...PROPS} />);
+    const el = await screen.findByText("Publié le 30 nov. 2026 à 15h03 - Mis à jour à 15h04");
+    expect(el).toHaveAttribute("title", "Publié le 30 novembre 2026 à 15h03 - Mis à jour à 15h04");
+  });
+});
+
 describe("formatage sans Intl", () => {
   it("should format days", () => {
     expect(formatDay(new Date(2026, 10, 30), "fr")).toBe("30 nov. 2026");
     expect(formatDay(new Date(2024, 1, 5), "fr")).toBe("5 févr. 2024");
     expect(formatDay(new Date(2026, 10, 30), "en")).toBe("Nov 30, 2026");
+  });
+
+  it("should format full days for the tooltip", () => {
+    expect(formatFullDay(new Date(2026, 10, 30), "fr")).toBe("30 novembre 2026");
+    expect(formatFullDay(new Date(2024, 1, 5), "fr")).toBe("5 février 2024");
+    expect(formatFullDay(new Date(2026, 10, 30), "en")).toBe("November 30, 2026");
+    expect(formatFullDay(new Date(2024, 4, 1), "en")).toBe("May 1, 2024");
   });
 
   it("should format times", () => {
