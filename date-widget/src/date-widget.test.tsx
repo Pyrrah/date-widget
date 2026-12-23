@@ -7,6 +7,7 @@ import { screen, render, waitFor } from "@testing-library/react";
 import {
   DateWidget,
   formatDay,
+  formatFullDay,
   formatTime,
   parseManualDate,
   parseManualTime,
@@ -37,13 +38,13 @@ describe("DateWidget — dates automatiques", () => {
   it("should use createdAt for « Publié le » and publishedAt (last publication) for « Mis à jour »", async () => {
     mockApi({ createdAt: L("2026-11-30T14:43"), updatedAt: L("2026-12-02T08:00"), publishedAt: L("2026-12-01T09:12") });
     render(<DateWidget {...PROPS} />);
-    expect(await screen.findByText("Publié le 30 nov. 2026 à 14h43 - Mis à jour le 1 déc. 2026 à 9h12")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 30 nov. 2026 à 14h43 - Mis à jour le 1 déc. 2026 à 9h12"));
   });
 
   it("should show « Mis à jour à » for a publication the same day, one minute later or more", async () => {
     mockApi({ createdAt: L("2026-11-30T15:03"), publishedAt: L("2026-11-30T15:04") });
     render(<DateWidget {...PROPS} />);
-    expect(await screen.findByText("Publié le 30 nov. 2026 à 15h03 - Mis à jour à 15h04")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 30 nov. 2026 à 15h03 - Mis à jour à 15h04"));
   });
 
   it("should ignore a publication less than one minute after creation", async () => {
@@ -116,19 +117,19 @@ describe("DateWidget — champ « Date de publication »", () => {
   it("should use the entered date and time (ISO UTC, as saved by the picker)", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} publicationDateTime={L("2024-03-10T09:30")} />);
-    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30 - Mis à jour le 18 nov. 2026 à 9h21")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 10 mars 2024 à 9h30 - Mis à jour le 18 nov. 2026 à 9h21"));
   });
 
   it("should accept a local value without timezone", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} publicationDateTime="2024-03-10T09:30" />);
-    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30 - Mis à jour le 18 nov. 2026 à 9h21")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 10 mars 2024 à 9h30 - Mis à jour le 18 nov. 2026 à 9h21"));
   });
 
   it("should show only the date with « Date seule »", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} publicationDateTime="2024-03-10T09:30" displayFormat="date" />);
-    expect(await screen.findByText("Publié le 10 mars 2024 - Mis à jour le 18 nov. 2026")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 10 mars 2024 - Mis à jour le 18 nov. 2026"));
   });
 
   it("should take precedence over the legacy date field", async () => {
@@ -150,13 +151,13 @@ describe("DateWidget — champ « Date de mise à jour »", () => {
   it("should replace the last publication in « Mis à jour le », with the automatic creation date", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} updateDateTime="2024-04-02T11:00" />);
-    expect(await screen.findByText("Publié le 23 juin 2021 à 8h07 - Mis à jour le 2 avr. 2024 à 11h00")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 23 juin 2021 à 8h07 - Mis à jour le 2 avr. 2024 à 11h00"));
   });
 
   it("should accept an ISO UTC value, as saved by the picker", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} updateDateTime={L("2024-04-02T11:00")} />);
-    expect(await screen.findByText("Publié le 23 juin 2021 à 8h07 - Mis à jour le 2 avr. 2024 à 11h00")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 23 juin 2021 à 8h07 - Mis à jour le 2 avr. 2024 à 11h00"));
   });
 
   it("should hide « Mis à jour » when the entered update is before the publication", async () => {
@@ -172,19 +173,19 @@ describe("DateWidget — champ « Date de mise à jour »", () => {
 
   it("should show a same-day entered update with its time", async () => {
     render(<DateWidget {...PROPS} publicationDateTime="2024-03-10T09:30" updateDateTime="2024-03-10T17:45" />);
-    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30 - Mis à jour à 17h45")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 10 mars 2024 à 9h30 - Mis à jour à 17h45"));
   });
 
   it("should be ignored when invalid", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} updateDateTime="2024-02-30T10:00" />);
-    expect(await screen.findByText("Publié le 23 juin 2021 à 8h07 - Mis à jour le 18 nov. 2026 à 9h21")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 23 juin 2021 à 8h07 - Mis à jour le 18 nov. 2026 à 9h21"));
   });
 
   it("should not call the API when both dates are entered", async () => {
     global.fetch = jest.fn() as unknown as typeof fetch;
     render(<DateWidget {...PROPS} publicationDateTime="2024-03-10T09:30" updateDateTime="2024-04-02T11:00" />);
-    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30 - Mis à jour le 2 avr. 2024 à 11h00")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 10 mars 2024 à 9h30 - Mis à jour le 2 avr. 2024 à 11h00"));
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -202,13 +203,13 @@ describe("DateWidget — anciens champs date / heure (blocs déjà configurés)"
   it("should take precedence, without time when no time is entered", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} publicationDate="2024-03-10" />);
-    expect(await screen.findByText("Publié le 10 mars 2024 - Mis à jour le 18 nov. 2026 à 9h21")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 10 mars 2024 - Mis à jour le 18 nov. 2026 à 9h21"));
   });
 
   it("should use the entered time with the entered date", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} publicationDate="2024-03-10" publicationTime="09:30" />);
-    expect(await screen.findByText("Publié le 10 mars 2024 à 9h30 - Mis à jour le 18 nov. 2026 à 9h21")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 10 mars 2024 à 9h30 - Mis à jour le 18 nov. 2026 à 9h21"));
   });
 
   it("should ignore an entered time without an entered date", async () => {
@@ -237,13 +238,13 @@ describe("DateWidget — options d'affichage", () => {
   it("should display in English", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} pageLanguage="en" />);
-    expect(await screen.findByText("Published Nov 30, 2026 at 3:03 PM - Updated Dec 1, 2026 at 2:12 PM")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Published Nov 30, 2026 at 3:03 PM - Updated Dec 1, 2026 at 2:12 PM"));
   });
 
   it("should hide the time with « Date seule »", async () => {
     mockApi(PAGE);
     render(<DateWidget {...PROPS} displayFormat="date" />);
-    expect(await screen.findByText("Publié le 30 nov. 2026 - Mis à jour le 1 déc. 2026")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Publié le 30 nov. 2026 - Mis à jour le 1 déc. 2026"));
   });
 
   it("should hide a same-day update when the time is hidden", async () => {
@@ -255,7 +256,48 @@ describe("DateWidget — options d'affichage", () => {
   it("should show a same-day update in English", async () => {
     mockApi(SAME_DAY);
     render(<DateWidget {...PROPS} pageLanguage="en" />);
-    expect(await screen.findByText("Published Nov 30, 2026 at 3:03 PM - Updated at 4:00 PM")).toBeInTheDocument();
+    await waitFor(() => expect(document.body.textContent).toBe("Published Nov 30, 2026 at 3:03 PM - Updated at 4:00 PM"));
+  });
+});
+
+describe("DateWidget — infobulles de survol (title), une par date", () => {
+  const PAGE = { createdAt: L("2026-11-30T15:03"), publishedAt: L("2026-12-01T14:12") };
+
+  it("should give each date its own tooltip, without any label", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} />);
+    expect(await screen.findByTitle("30 novembre 2026 à 15h03")).toBeInTheDocument();
+    expect(screen.getByTitle("1 décembre 2026 à 14h12")).toBeInTheDocument();
+    // Aucun libellé (« Publié le », « Mis à jour ») dans les infobulles.
+    expect(screen.queryAllByTitle(/^Publié/)).toHaveLength(0);
+    expect(screen.queryAllByTitle(/^Mis à jour/)).toHaveLength(0);
+  });
+
+  it("should reveal the exact time in « Date seule » mode", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} displayFormat="date" />);
+    expect(await screen.findByTitle("30 novembre 2026 à 15h03")).toBeInTheDocument();
+    expect(screen.getByTitle("1 décembre 2026 à 14h12")).toBeInTheDocument();
+  });
+
+  it("should not invent a time for a date-only entry", async () => {
+    mockApi({ createdAt: L("2021-06-23T08:07") });
+    render(<DateWidget {...PROPS} publicationDate="2024-03-10" />);
+    expect(await screen.findByTitle("10 mars 2024")).toBeInTheDocument();
+  });
+
+  it("should expand months in English", async () => {
+    mockApi(PAGE);
+    render(<DateWidget {...PROPS} pageLanguage="en" />);
+    expect(await screen.findByTitle("November 30, 2026 at 3:03 PM")).toBeInTheDocument();
+    expect(screen.getByTitle("December 1, 2026 at 2:12 PM")).toBeInTheDocument();
+  });
+
+  it("should tooltip the same-day update with its full date", async () => {
+    mockApi({ createdAt: L("2026-11-30T15:03"), publishedAt: L("2026-11-30T15:04") });
+    render(<DateWidget {...PROPS} />);
+    expect(await screen.findByTitle("30 novembre 2026 à 15h03")).toBeInTheDocument();
+    expect(screen.getByTitle("30 novembre 2026 à 15h04")).toBeInTheDocument();
   });
 });
 
@@ -264,6 +306,13 @@ describe("formatage sans Intl", () => {
     expect(formatDay(new Date(2026, 10, 30), "fr")).toBe("30 nov. 2026");
     expect(formatDay(new Date(2024, 1, 5), "fr")).toBe("5 févr. 2024");
     expect(formatDay(new Date(2026, 10, 30), "en")).toBe("Nov 30, 2026");
+  });
+
+  it("should format full days for the tooltip", () => {
+    expect(formatFullDay(new Date(2026, 10, 30), "fr")).toBe("30 novembre 2026");
+    expect(formatFullDay(new Date(2024, 1, 5), "fr")).toBe("5 février 2024");
+    expect(formatFullDay(new Date(2026, 10, 30), "en")).toBe("November 30, 2026");
+    expect(formatFullDay(new Date(2024, 4, 1), "en")).toBe("May 1, 2024");
   });
 
   it("should format times", () => {
@@ -371,7 +420,7 @@ describe("DateWidget — appels réseau", () => {
 describe("DateWidget — typographie du thème", () => {
   it("should put the theme typography directly on the text element", () => {
     render(<DateWidget publicationDateTime="2024-03-10T09:30" />);
-    const style = screen.getByText(/^Publié le 10 mars 2024/).getAttribute("style") ?? "";
+    const style = screen.getByText(/^Publié le 10 mars 2024/).parentElement?.getAttribute("style") ?? "";
     expect(style).toContain("--sb-color-legacy-text-color");
     expect(style).toContain("--sb-typography-body-font-family");
     expect(style).toContain("--sb-typography-body-font-size");

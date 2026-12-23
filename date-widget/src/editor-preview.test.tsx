@@ -23,7 +23,8 @@ describe("EditorPreview", () => {
 
   it("should say when the update date was entered manually", () => {
     render(<EditorPreview publicationDateTime="2024-03-10T09:30" updateDateTime="2024-04-02T11:00" />);
-    expect(screen.getByText("Publié le 10 mars 2024 - Mis à jour le 2 avr. 2024")).toBeInTheDocument();
+    expect(screen.getByText("Publié le 10 mars 2024")).toBeInTheDocument();
+    expect(screen.getByText("Mis à jour le 2 avr. 2024")).toBeInTheDocument();
     expect(screen.getByText(/Mise à jour saisie manuellement\./)).toBeInTheDocument();
   });
 });
